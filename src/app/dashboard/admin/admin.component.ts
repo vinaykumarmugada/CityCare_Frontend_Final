@@ -85,18 +85,18 @@ export class AdminComponent implements OnInit {
   }
 
   loadAll() {
-    this.facilityService.getAllFacilities().subscribe(r         => { if (r.success) this.facilities.set(r.data); });
-    this.patientService.getAllPatients().subscribe(r           => { if (r.success) this.patients.set(r.data); });
-    this.emergencyService.getPendingEmergencies().subscribe(r   => { if (r.success) this.emergencies.set(r.data); });
-    this.emergencyService.getDispatchedEmergencies().subscribe(r=> { if (r.success) this.dispatched.set(r.data); });
+    this.facilityService.getAllFacilities().subscribe(r => { if (r.success) this.facilities.set(r.data); });
+    this.emergencyService.getPendingEmergencies().subscribe(r => { if (r.success) this.emergencies.set(r.data); });
+    this.emergencyService.getDispatchedEmergencies().subscribe(r => { if (r.success) this.dispatched.set(r.data); });
     this.emergencyService.getAllAmbulances().subscribe({ next: r => { if (r.success) this.ambulances.set(r.data); }, error: () => this.toast.error('Failed to load ambulances.') });
     this.staffService.getAllStaff().subscribe({ next: r => { if (r.success) this.staff.set(r.data); }, error: () => this.toast.error('Failed to load staff.') });
-    this.authSvc.getAllUsers().subscribe(r          => { if (r.success) this.users.set(r.data); });
+    this.authSvc.getAllUsers().subscribe(r => { if (r.success) this.users.set(r.data); });
     this.citizenService.getAllCitizens().subscribe(r => {
       if (r.success) {
         this.citizens.set(r.data);
         this.loadDocuments(r.data);
       }
+      this.patientService.getAllPatients().subscribe(r => { if (r.success) this.patients.set(r.data); });
     });
   }
 

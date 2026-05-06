@@ -38,14 +38,27 @@ export class DoctorComponent implements OnInit {
   loadAll() {
     this.loading.set(true);
     this.patientService.getAllPatients().subscribe({
-      next: r => { this.loading.set(false); if (r.success) this.patients.set(r.data); },
+      next: r => {
+        this.loading.set(false);
+        if (r.success) {
+          this.patients.set(r.data);
+          const uniqueIds = [...new Set(r.data.map(p => p.citizenId))];
+          uniqueIds.forEach(id => {
+            this.citizenService.getCitizenById(id).subscribe(cr => {
+              if (cr.success && cr.data) {
+                this.citizens.update(list => {
+                  if (list.find(c => c.citizenId === id)) return list;
+                  return [...list, cr.data];
+                });
+              }
+            });
+          });
+        }
+      },
       error: () => this.loading.set(false)
     });
     this.patientService.getTreatmentsByDoctor(this.auth.getUserId()).subscribe(r => {
       if (r.success) this.myTreatments.set(r.data);
-    });
-    this.citizenService.getAllCitizens().subscribe(r => {
-      if (r.success) this.citizens.set(r.data);
     });
   }
 
