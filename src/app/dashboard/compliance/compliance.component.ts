@@ -191,6 +191,40 @@ export class ComplianceComponent implements OnInit {
     });
   }
 
+  cancelAudit(auditId: number) {
+    if (!confirm('Are you sure you want to cancel this audit?')) return;
+    
+    this.complianceService.updateAuditStatus(auditId, 'CANCELLED', 'Audit cancelled by user').subscribe({
+      next: r => {
+        if (r.success) {
+          this.toast.success('Audit cancelled successfully.');
+          this.loadAll();
+        } else {
+          this.toast.error(r.message || 'Failed to cancel audit.');
+        }
+      },
+      error: () => {
+        this.toast.error('Failed to cancel audit.');
+      }
+    });
+  }
+
+  startAudit(auditId: number) {
+    this.complianceService.updateAuditStatus(auditId, 'IN_PROGRESS', 'Audit started').subscribe({
+      next: r => {
+        if (r.success) {
+          this.toast.success('Audit started.');
+          this.loadAll();
+        } else {
+          this.toast.error(r.message || 'Failed to start audit.');
+        }
+      },
+      error: () => {
+        this.toast.error('Failed to start audit.');
+      }
+    });
+  }
+
   auditStatusClass(s: string) {
     return { 'badge-active': s==='COMPLETED', 'badge-dispatched': s==='IN_PROGRESS', 'badge-reported': s==='SCHEDULED', 'badge-inactive': s==='CANCELLED' };
   }

@@ -74,9 +74,22 @@
               </div>
               <div class="ms-auto d-flex flex-column align-items-end gap-1">
                 <span class="badge" [ngClass]="auditStatusClass(a.status)">{{a.status}}</span>
-                @if (a.status !== 'COMPLETED' && a.status !== 'CANCELLED') {
-                  <button class="btn btn-xs btn-outline-success" (click)="openComplete(a)">Complete</button>
-                }
+                <div class="d-flex gap-1">
+                  @if (a.status === 'SCHEDULED') {
+                    <button class="btn btn-xs btn-outline-primary" (click)="startAudit(a.auditId)">Start</button>
+                    <button class="btn btn-xs btn-outline-danger" (click)="cancelAudit(a.auditId)">Cancel</button>
+                  }
+                  @if (a.status === 'IN_PROGRESS') {
+                    <button class="btn btn-xs btn-outline-success" (click)="openComplete(a)">Complete</button>
+                    <button class="btn btn-xs btn-outline-danger" (click)="cancelAudit(a.auditId)">Cancel</button>
+                  }
+                  @if (a.status === 'COMPLETED') {
+                    <span class="text-muted" style="font-size:11px">Completed</span>
+                  }
+                  @if (a.status === 'CANCELLED') {
+                    <span class="text-muted" style="font-size:11px">Cancelled</span>
+                  }
+                </div>
               </div>
             </div>
           }
