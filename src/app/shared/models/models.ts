@@ -3,14 +3,14 @@ export interface RegisterRequest { name: string; email: string; password: string
 export interface AuthResponse {
   userId: number; name: string; email: string;
   role: 'CITIZEN'|'DOCTOR'|'NURSE'|'DISPATCHER'|'ADMIN'|'COMPLIANCE_OFFICER'|'CITY_HEALTH_OFFICER';
-  token: string;
+  token: string; status?: string;
 }
 export interface ApiResponse<T> { success: boolean; message: string; data: T; }
 
 // Citizen
 export interface CitizenProfile {
   citizenId: number; name: string; dateOfBirth?: string; gender?: string;
-  address?: string; contactInfo?: string; status?: string;
+  address?: string; contactInfo?: string; status?: string; bloodGroup?: string;
 }
 export interface CitizenDocument {
   documentId: number;
@@ -91,14 +91,3 @@ export interface AuditLog {
   logId: number; userId: number; userName?: string; action: string;
   resource: string; timestamp: string;
 }
-
-// Notification
-export interface Notification {
-  notificationId: number; userId: number; entityId?: number;
-  title: string; message: string; category: string;
-  status: 'UNREAD'|'READ'|'SENT'|'FAILED';
-  channel: string; createdDate: string; readAt?: string;
-  recipientEmail?: string;
-}
-
- 

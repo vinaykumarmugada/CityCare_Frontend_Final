@@ -1,15 +1,6 @@
 <div class="fade-in-up">
   <div class="page-header"><h2>Admin Panel</h2><p>System overview and management</p></div>
 
-  <!-- Tabs -->
-  <div class="cc-tabs mb-4">
-    @for (t of tabs; track t.key) {
-      <button class="cc-tab" [class.active]="activeTab()===t.key" (click)="activeTab.set(t.key)">
-        <i class="bi me-1" [class]="t.icon"></i>{{t.label}}
-      </button>
-    }
-  </div>
-
   <!-- Overview -->
   @if (activeTab()==='overview') {
     <div class="row g-3 mb-4">
@@ -42,7 +33,7 @@
       <div class="col-lg-6">
         <div class="section-card">
           <div class="section-card-title"><i class="bi bi-people me-2 text-primary-cc"></i>Recent Patients</div>
-          @for (p of patients().slice(0,5); track p.patientId) {
+          @for (p of activePatients(); track p.patientId) {
             <div class="facility-row">
               <div><div style="font-size:13px;font-weight:600">{{citizenName(p.citizenId)}}</div><div style="font-size:11px;color:var(--cc-text-muted)">Patient ID {{p.patientId}} · Citizen ID {{p.citizenId}}</div></div>
               <span class="badge ms-auto" [ngClass]="p.status==='ADMITTED'?'badge-dispatched':p.status==='DISCHARGED'?'badge-closed':'badge-reported'">{{p.status}}</span>
@@ -98,7 +89,7 @@
           <table class="table table-hover mb-0">
             <thead><tr><th>Emergency ID</th><th>Citizen ID</th><th>Name</th><th>Type</th><th>Location</th><th>Ambulance</th><th>Action</th></tr></thead>
             <tbody>
-              @for (e of dispatched(); track e.emergencyId) {
+              @for (e of sortedDispatched(); track e.emergencyId) {
                 <tr>
                   <td class="fw-medium">{{e.emergencyId}}</td>
                   <td>{{e.citizenId}}</td>
@@ -170,7 +161,7 @@
         <button class="btn btn-sm btn-primary" (click)="showAmbModal.set(true)"><i class="bi bi-plus me-1"></i>Add Ambulance</button>
       </div>
       <div class="row g-3 mt-1">
-        @for (a of ambulances(); track a.ambulanceId) {
+        @for (a of sortedAmbulances(); track a.ambulanceId) {
           <div class="col-md-6 col-lg-4">
             <div class="amb-item">
               <div class="amb-badge"><i class="bi bi-truck-front-fill"></i></div>
@@ -212,7 +203,7 @@
             <tr><th>Staff ID</th><th>User ID</th><th>Name</th><th>Contact</th><th>Role</th><th>Facility ID</th><th>Status</th><th>Action</th></tr>
           </thead>
           <tbody>
-            @for (s of staff(); track $index) {
+            @for (s of sortedStaff(); track $index) {
               <tr>
                 <td>{{s.staffId ?? s.id}}</td>
                 <td>{{s.userId ?? s.staffId ?? s.id}}</td>
@@ -243,7 +234,7 @@
         <table class="table table-hover mb-0">
           <thead><tr><th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
-            @for (u of users(); track u.userId) {
+            @for (u of sortedUsers(); track u.userId) {
               <tr>
                 <td>{{u.userId}}</td>
                 <td class="fw-medium">{{u.name}}</td>
@@ -275,7 +266,7 @@
         <table class="table table-hover mb-0">
           <thead><tr><th>Document ID</th><th>Citizen ID</th><th>Name</th><th>Status</th><th>Uploaded</th><th>Action</th></tr></thead>
           <tbody>
-            @for (d of documents(); track d.documentId) {
+            @for (d of sortedDocuments(); track d.documentId) {
               <tr>
                 <td>{{d.documentId}}</td>
                 <td>{{d.citizenId}}</td>

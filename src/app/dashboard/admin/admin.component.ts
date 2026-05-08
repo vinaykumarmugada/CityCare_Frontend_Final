@@ -66,11 +66,49 @@ export class AdminComponent implements OnInit {
   staffForm = { name:'', email:'', password:'', role:'DOCTOR', phone:'', facilityId: 0 };
 
   activePatients() {
-    return this.patients().filter(p => p.status !== 'DISCHARGED');
+    return this.patients()
+      .filter(p => p.status !== 'DISCHARGED')
+      .sort((a, b) => new Date(b.createdAt || b.admissionDate || '').getTime() - new Date(a.createdAt || a.admissionDate || '').getTime())
+      .slice(0, 5); // Show only 5 most recent
   }
 
   dischargedPatients() {
-    return this.patients().filter(p => p.status === 'DISCHARGED');
+    return this.patients()
+      .filter(p => p.status === 'DISCHARGED')
+      .sort((a, b) => new Date(b.dischargeDate || b.updatedAt || '').getTime() - new Date(a.dischargeDate || a.updatedAt || '').getTime());
+  }
+
+  // Sorted lists for all data
+  sortedFacilities() {
+    return this.facilities(); // Return facilities in original order since createdAt doesn't exist
+  }
+
+  sortedEmergencies() {
+    return this.emergencies()
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  sortedDispatched() {
+    return this.dispatched()
+      .sort((a, b) => new Date(b.dispatchedAt || b.updatedAt).getTime() - new Date(a.dispatchedAt || a.updatedAt).getTime());
+  }
+
+  sortedStaff() {
+    return this.staff(); // Return staff in original order since createdAt doesn't exist
+  }
+
+  sortedUsers() {
+    return this.users()
+      .sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime());
+  }
+
+  sortedDocuments() {
+    return this.documents()
+      .sort((a, b) => new Date(b.uploadedDate || '').getTime() - new Date(a.uploadedDate || '').getTime());
+  }
+
+  sortedAmbulances() {
+    return this.ambulances(); // Return ambulances in original order since createdAt doesn't exist
   }
 
   citizenName(citizenId: number) {
@@ -79,7 +117,11 @@ export class AdminComponent implements OnInit {
 
   ngOnInit() {
     this.route.queryParams.subscribe(p => {
-      if (p['tab']) this.activeTab.set(p['tab'] as Tab);
+      if (p['tab']) {
+        this.activeTab.set(p['tab'] as Tab);
+      } else {
+        this.activeTab.set('overview');
+      }
     });
     this.loadAll();
   }
@@ -233,15 +275,58 @@ export class AdminComponent implements OnInit {
   }
 
   changeAmbStatus(id: number, status: string) {
+    // Find the ambulance to check current status
+    const ambulance = this.ambulances().find(a => a.ambulanceId === id);
+    
+    // Prevent status change if ambulance is currently dispatched
+    if (ambulance?.status === 'DISPATCHED' && (status === 'MAINTENANCE' || status === 'AVAILABLE')) {
+      this.toast.error('Cannot change status - Ambulance is currently dispatched');
+      return;
+    }
+    
     this.emergencyService.updateAmbulanceStatus(id, status).subscribe(r => {
-      if (r.success) { this.toast.success(`Ambulance set to ${status}.`); this.loadAll(); }
-      else { this.toast.error(r.message || 'Failed to update status.'); }
+      if (r.success) { 
+        this.toast.success(`Ambulance set to ${status.toLowerCase()}.`); 
+        this.loadAll(); 
+      } else { 
+        this.toast.error(r.message || 'Failed to update status.'); 
+      }
     });
   }
 
   deleteStaff(id: number) {
-    this.staffService.deleteStaff(id).subscribe(r => {
-      if (r.success) { this.toast.success('Staff removed.'); this.loadAll(); }
+    if (!confirm('Are you sure you want to remove this staff member? This will also deactivate their user account.')) return;
+    
+    // First get the staff details to find the associated userId
+    const staff = this.staff().find(s => (s.staffId || s.id) === id);
+    
+    this.staffService.deleteStaff(id).subscribe({
+      next: r => {
+        if (r.success) {
+          this.toast.success('Staff removed successfully.');
+          
+          // If staff has a userId, deactivate the user account
+          if (staff?.userId) {
+            this.authSvc.deactivateUser(staff.userId).subscribe({
+              next: userRes => {
+                if (userRes.success) {
+                  this.toast.success('Associated user account deactivated.');
+                }
+              },
+              error: () => {
+                this.toast.info('Staff removed but failed to deactivate user account.');
+              }
+            });
+          }
+          
+          this.loadAll();
+        } else {
+          this.toast.error(r.message || 'Failed to remove staff.');
+        }
+      },
+      error: () => {
+        this.toast.error('Failed to remove staff.');
+      }
     });
   }
 

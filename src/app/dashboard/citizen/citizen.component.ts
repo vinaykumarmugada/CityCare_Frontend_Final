@@ -4,10 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { CitizenService } from '../../shared/services/citizen.service';
 import { EmergencyService } from '../../shared/services/emergency.service';
-import { NotificationService } from '../../shared/services/notification.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { ToastService } from '../../shared/services/toast.service';
-import { CitizenDocument, Emergency, Notification } from '../../shared/models/models';
+import { CitizenDocument, Emergency } from '../../shared/models/models';
 
 @Component({
   selector: 'app-citizen',
@@ -19,14 +18,19 @@ import { CitizenDocument, Emergency, Notification } from '../../shared/models/mo
 export class CitizenComponent implements OnInit {
   private citizenService = inject(CitizenService);
   private emergencyService = inject(EmergencyService);
-  private notificationService = inject(NotificationService);
   private auth = inject(AuthService);
   private toast = inject(ToastService);
   private route = inject(ActivatedRoute);
 
   user = this.auth.getUser();
   emergencies = signal<Emergency[]>([]);
-  notifications = signal<any[]>([]);
+  healthTips = signal<any[]>([
+    { id: 1, title: 'Stay Hydrated', message: 'Drink at least 8 glasses of water daily for optimal health.', icon: 'droplet-fill', color: 'text-info' },
+    { id: 2, title: 'Regular Exercise', message: 'Aim for 30 minutes of physical activity 5 days a week.', icon: 'heart-pulse-fill', color: 'text-danger' },
+    { id: 3, title: 'Balanced Diet', message: 'Include fruits, vegetables, and whole grains in your meals.', icon: 'apple', color: 'text-success' },
+    { id: 4, title: 'Quality Sleep', message: 'Get 7-9 hours of sleep each night for better recovery.', icon: 'moon-stars-fill', color: 'text-primary' },
+    { id: 5, title: 'Mental Wellness', message: 'Practice meditation or deep breathing for stress relief.', icon: 'brain', color: 'text-warning' }
+  ]);
   documents = signal<CitizenDocument[]>([]);
   loading = signal(false);
   showModal = signal(false);
@@ -57,7 +61,7 @@ export class CitizenComponent implements OnInit {
         this.loadDocuments();
       }
     });
-    this.loadEmergencies(); this.loadNotifications();
+    this.loadEmergencies();
   }
 
   loadEmergencies() {
@@ -68,11 +72,7 @@ export class CitizenComponent implements OnInit {
     });
   }
 
-  loadNotifications() {
-    this.notificationService.getNotifications(this.auth.getUserId()).subscribe(r => {
-      if (r.success) this.notifications.set(r.data);
-    });
-  }
+
 
   openEmergencyModal() {
     if (!this.isVerified()) {

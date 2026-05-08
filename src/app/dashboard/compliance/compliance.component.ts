@@ -50,20 +50,46 @@ export class ComplianceComponent implements OnInit {
 
   ngOnInit() {
     this.route.queryParams.subscribe(p => {
-      if (p['tab']) this.tab.set(p['tab'] as 'records'|'audits'|'logs');
+      if (p['tab']) {
+        this.tab.set(p['tab'] as 'records'|'audits'|'logs');
+        if (p['tab'] === 'logs') {
+          this.loadLogs();
+        } else {
+          this.loadAll();
+        }
+      } else {
+        this.loadAll();
+      }
     });
-    this.loadAll();
   }
 
   loadAll() {
     this.loading.set(true);
+    // Load compliance records
     this.complianceService.getComplianceRecords().subscribe({
-      next: r => { if (r.success) this.records.set(r.data); },
-      error: () => { this.toast.error('Failed to load compliance records.'); }
+      next: r => { 
+        if (r.success) this.records.set(r.data); 
+      },
+      error: () => { 
+        this.toast.error('Failed to load compliance records.'); 
+      }
     });
+    
+    // Load audits
     this.complianceService.getAudits().subscribe({
-      next: r => { if (r.success) this.audits.set(r.data); this.loading.set(false); },
-      error: () => { this.loading.set(false); this.toast.error('Failed to load audits.'); }
+      next: r => { 
+        if (r.success) {
+          this.audits.set(r.data);
+        } else {
+          this.toast.error('Failed to load audits: ' + (r.message || 'Unknown error'));
+        }
+        this.loading.set(false); 
+      },
+      error: (err) => { 
+        this.loading.set(false); 
+        console.error('Audit loading error:', err);
+        this.toast.error('Failed to load audits: ' + (err?.error?.message || 'Network error')); 
+      }
     });
   }
 

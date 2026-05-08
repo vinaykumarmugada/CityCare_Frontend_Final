@@ -14,7 +14,9 @@
             "outputPath": "dist/citycare-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": ["zone.js"],
+            "polyfills": [
+              "zone.js"
+            ],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -38,11 +40,23 @@
           "options": {
             "buildTarget": "citycare-frontend:build"
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
         }
       }
     }
   },
   "cli": {
-    "analytics": "abd0483b-a9d9-4db1-bae8-b29bc763d688"
+    "analytics": "abd0483b-a9d9-4db1-bae8-b29bc763d688",
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   }
 }

@@ -19,24 +19,24 @@ export class AuthService {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.base}/api/auth/login`, req).pipe(
       tap(res => {
         if (res.success && res.data) {
-          localStorage.setItem('citycare_token', res.data.token);
-          localStorage.setItem('citycare_user',  JSON.stringify(res.data));
+          sessionStorage.setItem('citycare_token', res.data.token);
+          sessionStorage.setItem('citycare_user',  JSON.stringify(res.data));
         }
       })
     );
   }
 
   logout() {
-    localStorage.removeItem('citycare_token');
-    localStorage.removeItem('citycare_user');
+    sessionStorage.removeItem('citycare_token');
+    sessionStorage.removeItem('citycare_user');
     this.router.navigate(['/login']);
   }
 
-  getToken(): string | null { return localStorage.getItem('citycare_token'); }
+  getToken(): string | null { return sessionStorage.getItem('citycare_token'); }
   getRole(): string | null  { return this.getUser()?.role || null; }
   getUserId(): number       { return this.getUser()?.userId || 0; }
   getUser(): AuthResponse | null {
-    const u = localStorage.getItem('citycare_user');
+    const u = sessionStorage.getItem('citycare_user');
     return u ? JSON.parse(u) : null;
   }
   isLoggedIn(): boolean { return !!this.getToken(); }

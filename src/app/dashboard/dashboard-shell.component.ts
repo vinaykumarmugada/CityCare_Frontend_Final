@@ -1,9 +1,7 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../shared/services/auth.service';
-import { NotificationService } from '../shared/services/notification.service';
-import { Notification } from '../shared/models/models';
 
 interface NavItem { label: string; icon: string; route: string; roles: string[]; queryParams?: Record<string, string>; }
 
@@ -14,15 +12,8 @@ interface NavItem { label: string; icon: string; route: string; roles: string[];
   templateUrl: './dashboard-shell.component.html',
   styleUrl: './dashboard-shell.component.css'
 })
-export class DashboardShellComponent implements OnInit, OnDestroy {
+export class DashboardShellComponent implements OnInit {
   private auth = inject(AuthService);
-  private notificationService = inject(NotificationService);
-  private pollInterval: any;
-
-  collapsed     = signal(false);
-  showNotif     = signal(false);
-  notifications = signal<Notification[]>([]);
-  unread        = signal(0);
 
   user      = this.auth.getUser();
   userInitial = (this.user?.name || 'U')[0].toUpperCase();
@@ -37,7 +28,7 @@ export class DashboardShellComponent implements OnInit, OnDestroy {
     // DISPATCHER
     { label:'Dispatch Board', icon:'bi-truck-front',      route:'/dashboard/dispatcher', roles:['DISPATCHER'] },
     // ADMIN
-    { label:'Overview',       icon:'bi-speedometer2',     route:'/dashboard/admin',      roles:['ADMIN'] },
+    { label:'Overview',       icon:'bi-speedometer2',     route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'overview' } },
     { label:'Facilities',     icon:'bi-building',         route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'facilities' } },
     { label:'Patients',       icon:'bi-people',           route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'patients' } },
     { label:'Ambulances',     icon:'bi-truck',            route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'ambulances' } },
@@ -45,7 +36,9 @@ export class DashboardShellComponent implements OnInit, OnDestroy {
     { label:'Users',          icon:'bi-people-fill',      route:'/dashboard/admin',      roles:['ADMIN'], queryParams: { tab: 'users' } },
     { label:'Documents',      icon:'bi-file-earmark-check', route:'/dashboard/admin',    roles:['ADMIN'], queryParams: { tab: 'documents' } },
     // COMPLIANCE
-    { label:'Compliance',     icon:'bi-clipboard2-check', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'] },
+    { label:'Records',        icon:'bi-file-earmark-text', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'], queryParams:{ tab: 'records' } },
+    { label:'Audits',         icon:'bi-clipboard2-check', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'], queryParams:{ tab: 'audits' } },
+    { label:'Logs',           icon:'bi-journal-text', route:'/dashboard/compliance', roles:['COMPLIANCE_OFFICER','CITY_HEALTH_OFFICER'], queryParams:{ tab: 'logs' } },
   ];
 
   get visibleNav() {
@@ -86,66 +79,7 @@ export class DashboardShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  constructor() {}
-
-  ngOnInit() {
-    this.loadNotifications();
-    this.pollInterval = setInterval(() => this.pollUnreadCount(), 30000);
-  }
-
-  ngOnDestroy() {
-    if (this.pollInterval) clearInterval(this.pollInterval);
-  }
-
-  pollUnreadCount() {
-    const uid = this.auth.getUserId();
-    if (!uid) return;
-    this.notificationService.getUnreadCount(uid).subscribe(r => {
-      if (r.success) this.unread.set(r.data);
-    });
-  }
-
-  loadNotifications() {
-    const uid = this.auth.getUserId();
-    if (!uid) return;
-    this.notificationService.getNotifications(uid).subscribe(r => {
-      if (r.success) this.notifications.set(r.data);
-    });
-    this.notificationService.getUnreadCount(uid).subscribe(r => {
-      if (r.success) this.unread.set(r.data);
-    });
-  }
-
-  toggleNotif() { this.showNotif.update(v => !v); }
-
-  markRead(n: Notification) {
-    if (n.status === 'READ') return;
-    this.notificationService.markAsRead(n.notificationId).subscribe(() => {
-      this.notifications.update(list => list.map(x => x.notificationId === n.notificationId ? {...x, status:'READ'} : x));
-      this.unread.update(v => Math.max(0, v - 1));
-    });
-  }
-
-  markAll() {
-    this.notificationService.markAllRead(this.auth.getUserId()).subscribe(() => {
-      this.notifications.update(list => list.map(n => ({...n, status:'READ' as const})));
-      this.unread.set(0);
-    });
-  }
-
-  getCatIcon(cat: string): string {
-    const m: Record<string,string> = { EMERGENCY:'bi-exclamation-triangle-fill', PATIENT:'bi-person-heart', AUTH:'bi-person-check', FACILITY:'bi-building-fill', COMPLIANCE:'bi-clipboard2-check' };
-    return m[cat] || 'bi-bell';
-  }
-  getCatClass(cat: string): string {
-    return `notif-cat-${cat.toLowerCase()}`;
-  }
-
-  closeSidebarOnMobile() {
-    if (window.innerWidth < 992) {
-      this.collapsed.set(true);
-    }
-  }
+  ngOnInit() {}
 
   logout() { this.auth.logout(); }
 }

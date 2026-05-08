@@ -41,12 +41,12 @@
     <div class="col-6 col-lg-3">
       <div class="metric-card">
         <div class="metric-icon" style="background:#d1fae5; color:#065f46">
-          <i class="bi bi-bell"></i>
+          <i class="bi bi-heart-pulse"></i>
         </div>
         <div>
-          <div class="metric-label">Notifications</div>
-          <div class="metric-value">{{notifications().length}}</div>
-          <div class="metric-sub">Total received</div>
+          <div class="metric-label">Health Tips</div>
+          <div class="metric-value">{{healthTips().length}}</div>
+          <div class="metric-sub">Available tips</div>
         </div>
       </div>
     </div>
@@ -152,30 +152,23 @@
       </div>
     </div>
 
-    <!-- Recent notifications -->
+    <!-- Health tips -->
     <div class="col-lg-5">
       <div class="section-card">
-        <div class="section-card-title"><i class="bi bi-bell me-2 text-primary-cc"></i>Recent Notifications</div>
-        @if (notifications().length === 0) {
-          <div class="empty-state">
-            <i class="bi bi-bell-slash text-muted fs-2"></i>
-            <p class="mt-2 mb-0 text-muted" style="font-size:13px">No notifications yet</p>
-          </div>
-        } @else {
-          <div class="notif-feed">
-            @for (n of notifications().slice(0,5); track n.notificationId) {
-              <div class="notif-feed-item" [class.unread]="n.status==='UNREAD'">
-                <div class="notif-feed-icon">
-                  <i class="bi bi-{{n.category==='EMERGENCY'?'exclamation-triangle-fill text-danger':'bell text-primary-cc'}}"></i>
-                </div>
-                <div>
-                  <div style="font-size:13px; font-weight:600">{{n.title}}</div>
-                  <div style="font-size:12px; color:var(--cc-text-muted)">{{n.message}}</div>
-                </div>
+        <div class="section-card-title"><i class="bi bi-heart-pulse me-2 text-primary-cc"></i>Health Tips</div>
+        <div class="health-tips-feed">
+          @for (tip of healthTips().slice(0,5); track tip.id) {
+            <div class="health-tip-item">
+              <div class="health-tip-icon">
+                <i class="bi bi-{{tip.icon}} {{tip.color}}"></i>
               </div>
-            }
-          </div>
-        }
+              <div>
+                <div style="font-size:13px; font-weight:600">{{tip.title}}</div>
+                <div style="font-size:12px; color:var(--cc-text-muted)">{{tip.message}}</div>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </div>
