@@ -39,7 +39,15 @@ export class AuthService {
     const u = sessionStorage.getItem('citycare_user');
     return u ? JSON.parse(u) : null;
   }
-  isLoggedIn(): boolean { return !!this.getToken(); }
+isLoggedIn(): boolean {
+  const token = this.getToken();
+
+  if (token != null && token != '' && token != undefined) {
+    return true;  
+  } else {
+    return false; 
+  }
+}
 
   // Admin — user management
   getAllUsers(): Observable<ApiResponse<UserProfile[]>> {
